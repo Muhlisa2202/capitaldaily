@@ -1,0 +1,145 @@
+<header class="main-header">
+    <div class="header-container">
+        <div class="header-top">
+            <div class="logo">
+                <h1>🥛 Kapital Dairy</h1>
+                <p data-lang-uz="Sut Mahsulotlari Monitoringi" data-lang-ru="Мониторинг молочной продукции">Sut Mahsulotlari Monitoringi</p>
+            </div>
+            
+            <div class="header-controls">
+                <!-- Real vaqt soati -->
+                <div class="clock-widget">
+                    <div class="clock-time" id="currentTime">00:00:00</div>
+                    <div class="clock-date" id="currentDate">2024-01-01</div>
+                </div>
+                
+                <!-- Til tanlash -->
+                <div class="language-switcher">
+                    <button onclick="changeLang('uz')" class="lang-btn active" id="lang-uz">
+                        🇺🇿 O'zbek
+                    </button>
+                    <button onclick="changeLang('ru')" class="lang-btn" id="lang-ru">
+                        🇷🇺 Русский
+                    </button>
+                </div>
+                
+                <!-- Dark/Light mode -->
+                <button class="theme-toggle" onclick="toggleTheme()" id="themeToggle">
+                    <span class="theme-icon">🌙</span>
+                    <span class="theme-text" data-lang-uz="Qora rejim" data-lang-ru="Темный режим">Qora rejim</span>
+                </button>
+            </div>
+        </div>
+        
+        <nav class="main-nav">
+            <% if (typeof user !== 'undefined' && user && user.role === 'admin') { %>
+                <!-- Admin uchun faqat 6 ta bo'lim -->
+                <a href="/xom-ashyo" class="nav-link" data-lang-uz="🥛 Xom Ashyo" data-lang-ru="🥛 Сырье">🥛 Xom Ashyo</a>
+                <a href="/ishlab-chiqarish" class="nav-link" data-lang-uz="⚙️ Ishlab Chiqarish" data-lang-ru="⚙️ Производство">⚙️ Ishlab Chiqarish</a>
+                <a href="/sotuvlar" class="nav-link" data-lang-uz="🛒 Sotuvlar" data-lang-ru="🛒 Продажи">🛒 Sotuvlar</a>
+                <a href="/mijozlar" class="nav-link" data-lang-uz="👥 Mijozlar" data-lang-ru="👥 Клиенты">👥 Mijozlar</a>
+                <a href="/uskunalar" class="nav-link" data-lang-uz="🔧 Uskunalar" data-lang-ru="🔧 Оборудование">🔧 Uskunalar</a>
+            <% } else { %>
+                <!-- Manager va boshqa foydalanuvchilar uchun hamma bo'lim -->
+                <a href="/" class="nav-link" data-lang-uz="📊 Dashboard" data-lang-ru="📊 Панель">📊 Dashboard</a>
+                <a href="/xom-ashyo" class="nav-link" data-lang-uz="🥛 Xom Ashyo" data-lang-ru="🥛 Сырье">🥛 Xom Ashyo</a>
+                <a href="/ishlab-chiqarish" class="nav-link" data-lang-uz="⚙️ Ishlab Chiqarish" data-lang-ru="⚙️ Производство">⚙️ Ishlab Chiqarish</a>
+                <a href="/uskunalar" class="nav-link" data-lang-uz="🔧 Uskunalar" data-lang-ru="🔧 Оборудование">🔧 Uskunalar</a>
+                <a href="/sotuvlar" class="nav-link" data-lang-uz="🛒 Sotuvlar" data-lang-ru="🛒 Продажи">🛒 Sotuvlar</a>
+                <a href="/mijozlar" class="nav-link" data-lang-uz="👥 Mijozlar" data-lang-ru="👥 Клиенты">👥 Mijozlar</a>
+                <a href="/grafiklar" class="nav-link" data-lang-uz="📈 Grafiklar" data-lang-ru="📈 Графики">📈 Grafiklar</a>
+                <a href="/hisobotlar" class="nav-link" data-lang-uz="📋 Hisobotlar" data-lang-ru="📋 Отчеты">📋 Hisobotlar</a>
+                <% if (user.role === 'manager') { %>
+                    <!-- Faqat manager uchun -->
+                    <a href="/foydalanuvchilar" class="nav-link" data-lang-uz="👤 Foydalanuvchilar" data-lang-ru="👤 Пользователи">👤 Foydalanuvchilar</a>
+                <% } %>
+            <% } %>
+            <a href="/logout" class="nav-link logout-link" data-lang-uz="🚪 Chiqish" data-lang-ru="🚪 Выход">🚪 Chiqish</a>
+        </nav>
+    </div>
+</header>
+
+<script>
+// Real vaqt soati
+function updateClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const dateString = now.toLocaleDateString('uz-UZ', { year: 'numeric', month: 'long', day: 'numeric' });
+    
+    document.getElementById('currentTime').textContent = timeString;
+    document.getElementById('currentDate').textContent = dateString;
+}
+
+// Har sekundda yangilash
+setInterval(updateClock, 1000);
+updateClock();
+
+// Dark/Light mode
+function toggleTheme() {
+    const body = document.body;
+    const themeIcon = document.querySelector('.theme-icon');
+    const themeText = document.querySelector('.theme-text');
+    const currentLang = localStorage.getItem('language') || 'uz';
+    
+    body.classList.toggle('dark-mode');
+    
+    if (body.classList.contains('dark-mode')) {
+        themeIcon.textContent = '☀️';
+        themeText.textContent = currentLang === 'uz' ? 'Oq rejim' : 'Светлый режим';
+        themeText.setAttribute('data-lang-uz', 'Oq rejim');
+        themeText.setAttribute('data-lang-ru', 'Светлый режим');
+        localStorage.setItem('theme', 'dark');
+    } else {
+        themeIcon.textContent = '🌙';
+        themeText.textContent = currentLang === 'uz' ? 'Qora rejim' : 'Темный режим';
+        themeText.setAttribute('data-lang-uz', 'Qora rejim');
+        themeText.setAttribute('data-lang-ru', 'Темный режим');
+        localStorage.setItem('theme', 'light');
+    }
+}
+
+// Sahifa yuklanganda tema sozlamalarini yuklash
+document.addEventListener('DOMContentLoaded', function() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        document.querySelector('.theme-icon').textContent = '☀️';
+        const currentLang = localStorage.getItem('language') || 'uz';
+        document.querySelector('.theme-text').textContent = currentLang === 'uz' ? 'Oq rejim' : 'Светлый режим';
+    }
+    
+    // Tilni yuklash
+    const savedLang = localStorage.getItem('language') || 'uz';
+    changeLang(savedLang);
+});
+
+// Til o'zgartirish
+function changeLang(lang) {
+    localStorage.setItem('language', lang);
+    
+    // Tugmalarni yangilash
+    document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('lang-' + lang).classList.add('active');
+    
+    // Barcha elementlarni yangilash
+    document.querySelectorAll('[data-lang-uz]').forEach(element => {
+        const text = element.getAttribute('data-lang-' + lang);
+        if (text) {
+            if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                element.placeholder = text;
+            } else {
+                element.textContent = text;
+            }
+        }
+    });
+    
+    // Sana formatini yangilash
+    const now = new Date();
+    const dateString = now.toLocaleDateString(lang === 'uz' ? 'uz-UZ' : 'ru-RU', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    });
+    document.getElementById('currentDate').textContent = dateString;
+}
+</script>

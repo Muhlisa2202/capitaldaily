@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Uskunalar - Kapital Dairy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <h1>🔧 Uskunalar Monitoringi</h1>
+        
+        <div class="uskunalar-list">
+            <% uskunalar.forEach(uskuna => { %>
+            <div class="uskuna-detail-card <%= uskuna.holat === 'Ishlayapti' ? 'active' : 'inactive' %>">
+                <div class="uskuna-header">
+                    <h2><%= uskuna.nomi %></h2>
+                    <span class="status-badge <%= uskuna.holat === 'Ishlayapti' ? 'success' : 'danger' %>">
+                        <%= uskuna.holat %>
+                    </span>
+                </div>
+                
+                <div class="uskuna-params">
+                    <% if (uskuna.temperatura) { %>
+                        <div class="param">
+                            <span class="param-icon">🌡️</span>
+                            <span class="param-label">Temperatura:</span>
+                            <span class="param-value"><%= uskuna.temperatura %>°C</span>
+                        </div>
+                    <% } %>
+                    
+                    <% if (uskuna.bosim) { %>
+                        <div class="param">
+                            <span class="param-icon">💪</span>
+                            <span class="param-label">Bosim:</span>
+                            <span class="param-value"><%= uskuna.bosim %>%</span>
+                        </div>
+                    <% } %>
+                </div>
+                
+                <div class="uskuna-actions">
+                    <form action="/uskunalar/holat/<%= uskuna.id %>" method="POST" style="display: inline;">
+                        <input type="hidden" name="holat" value="<%= uskuna.holat === 'Ishlayapti' ? 'To\'xtatilgan' : 'Ishlayapti' %>">
+                        <button type="submit" class="btn <%= uskuna.holat === 'Ishlayapti' ? 'btn-danger' : 'btn-success' %>">
+                            <%= uskuna.holat === 'Ishlayapti' ? '⏸️ To\'xtatish' : '▶️ Ishga tushirish' %>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <% }); %>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sotuvlar - Kapital Dairy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <h1>🛒 Sotuvlar</h1>
+        
+        <!-- Sotuv qo'shish formasi -->
+        <div class="form-card">
+            <h2>Yangi Sotuv Qo'shish</h2>
+            <form id="sotuvForm">
+                <div class="form-group">
+                    <label>Mijoz:</label>
+                    <select name="mijoz" required>
+                        <option value="">Tanlang...</option>
+                        <% if (typeof mijozlar !== 'undefined' && mijozlar) { %>
+                            <% mijozlar.forEach(mijoz => { %>
+                                <option value="<%= mijoz.nomi %>"><%= mijoz.nomi %></option>
+                            <% }); %>
+                        <% } %>
+                        <option value="Korzinka">Korzinka</option>
+                        <option value="Makro">Makro</option>
+                        <option value="Havas">Havas</option>
+                        <option value="Boshqa">Boshqa</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Mahsulot:</label>
+                    <select name="mahsulot" required>
+                        <option value="">Tanlang...</option>
+                        <option value="yogurt">Yogurt (Omborda: <%= ombor.yogurt %> dona)</option>
+                        <option value="qatiq">Qatiq (Omborda: <%= ombor.qatiq %> dona)</option>
+                        <option value="pishloq">Pishloq (Omborda: <%= ombor.pishloq %> dona)</option>
+                        <option value="qaymoq">Qaymoq (Omborda: <%= ombor.qaymoq %> dona)</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Miqdor (dona):</label>
+                    <input type="number" name="miqdor" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Narx (so'm/dona):</label>
+                    <input type="number" name="narx" min="1" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">Sotuv Qo'shish</button>
+            </form>
+        </div>
+        
+        <!-- Sotuvlar jadvali -->
+        <div class="table-card">
+            <h2>Sotuvlar Tarixi</h2>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sana</th>
+                            <th>Mijoz</th>
+                            <th>Mahsulot</th>
+                            <th>Miqdor</th>
+                            <th>Narx</th>
+                            <th>Jami</th>
+                            <th>Foyda</th>
+                            <th>Holat</th>
+                            <th>Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if (sotuvlar && sotuvlar.length > 0) { %>
+                            <% sotuvlar.slice().reverse().forEach(sotuv => { %>
+                            <tr>
+                                <td><%= sotuv.sana %></td>
+                                <td><%= sotuv.mijoz || sotuv.dokon %></td>
+                                <td><%= sotuv.mahsulot %></td>
+                                <td><%= sotuv.miqdor %> dona</td>
+                                <td><%= sotuv.narx.toLocaleString() %> so'm</td>
+                                <td><strong><%= sotuv.jami.toLocaleString() %> so'm</strong></td>
+                                <td class="<%= (sotuv.holat === 'qaytarildi') ? 'refunded-text' : 'profit-text' %>">
+                                    <%= (sotuv.holat === 'qaytarildi') ? '0' : (sotuv.foyda || 0).toLocaleString() %> so'm
+                                </td>
+                                <td>
+                                    <% if (sotuv.holat === 'qaytarildi') { %>
+                                        <span class="badge-refunded">Qaytarildi</span>
+                                    <% } else { %>
+                                        <span class="badge-active">Faol</span>
+                                    <% } %>
+                                </td>
+                                <td>
+                                    <% if (sotuv.holat !== 'qaytarildi') { %>
+                                        <button class="btn-small btn-refund" onclick="qaytarishSotuv(<%= sotuv.id %>, '<%= sotuv.mahsulot %>', <%= sotuv.miqdor %>)">
+                                            Qaytarish
+                                        </button>
+                                    <% } else { %>
+                                        <span class="text-muted">-</span>
+                                    <% } %>
+                                </td>
+                            </tr>
+                            <% }); %>
+                        <% } else { %>
+                            <tr>
+                                <td colspan="9" style="text-align: center;">Hozircha sotuvlar yo'q</td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('sotuvForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            const data = {
+                mijoz: formData.get('mijoz'),
+                mahsulot: formData.get('mahsulot'),
+                miqdor: formData.get('miqdor'),
+                narx: formData.get('narx')
+            };
+            
+            try {
+                const response = await fetch('/sotuvlar/qoshish', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert('Xatolik yuz berdi!');
+                console.error(error);
+            }
+        });
+        
+        // Sotuvni qaytarish funksiyasi
+        async function qaytarishSotuv(id, mahsulot, miqdor) {
+            const tasdiqlash = confirm(
+                `Sotuvni qaytarishni xohlaysizmi?\n\n` +
+                `Mahsulot: ${mahsulot}\n` +
+                `Miqdor: ${miqdor} dona\n\n` +
+                `Diqqat: Bu amal qaytarilmaydi va mahsulot omborga qaytadi!`
+            );
+            
+            if (!tasdiqlash) {
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/sotuvlar/qaytarish/${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(result.message);
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            } catch (error) {
+                alert('Xatolik yuz berdi!');
+                console.error(error);
+            }
+        }
+    </script>
+    
+    <style>
+        .container {
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+        }
+        
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .form-card h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+        }
+        
+        .table-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .table-card h2 {
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+        
+        .table-responsive {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .profit-text {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+        
+        .refunded-text {
+            color: #95a5a6;
+            font-weight: bold;
+            text-decoration: line-through;
+        }
+        
+        .badge-active {
+            background: #2ecc71;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-refunded {
+            background: #e74c3c;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .btn-small {
+            padding: 6px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: transform 0.2s;
+        }
+        
+        .btn-refund {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .btn-refund:hover {
+            transform: scale(1.05);
+            background: #c0392b;
+        }
+        
+        .text-muted {
+            color: #95a5a6;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .form-card,
+            .table-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kapital Dairy - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css?v=<?= Date.now() %>">
+    
+    <!-- PWA Meta tags -->
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Kapital Dairy">
+    <link rel="manifest" href="/manifest.json">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/images/icon-192.png">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <h1 data-lang-uz="📊 Boshqaruv Paneli" data-lang-ru="📊 Панель управления">📊 Boshqaruv Paneli</h1>
+        
+        <!-- Real vaqt indikatori -->
+        <% if (statistika.sutKelishiAktiv) { %>
+        <div class="alert alert-info">
+            <span class="alert-icon">⏰</span>
+            <span class="alert-text">
+                <% if (statistika.sutKelishVaqti === 'ertalab') { %>
+                    <strong>Ertalabki sut kelishi vaqti!</strong> (06:00-08:00) - Fermalardan sut qabul qilinmoqda
+                <% } else if (statistika.sutKelishVaqti === 'kechqurun') { %>
+                    <strong>Kechqurungi sut kelishi vaqti!</strong> (18:00-20:00) - Fermalardan sut qabul qilinmoqda
+                <% } %>
+            </span>
+        </div>
+        <% } %>
+        
+        <!-- Uskunalar samaradorligi ogohlantirmasi -->
+        <% if (statistika.uskunalarFoizi < 100) { %>
+        <div class="alert alert-warning">
+            <span class="alert-icon">⚠️</span>
+            <span class="alert-text">
+                <strong>Diqqat!</strong> Uskunalar samaradorligi <%= statistika.uskunalarFoizi %>% - 
+                <%= statistika.nosozUskunalar %> ta uskuna ishlamayapti. 
+                Ishlab chiqarish quvvati kamaygan!
+            </span>
+        </div>
+        <% } %>
+        
+        <!-- Statistika kartochkalari -->
+        <div class="stats-grid">
+            <div class="stat-card blue">
+                <div class="stat-icon">🥛</div>
+                <div class="stat-info">
+                    <h3 data-lang-uz="Bugungi Xom Ashyo" data-lang-ru="Сегодняшнее сырье">Bugungi Xom Ashyo</h3>
+                    <p class="stat-number"><%= statistika.bugungiXomAshyo %> L</p>
+                    <small class="stat-hint">Ertalab + Kechqurun</small>
+                </div>
+            </div>
+            
+            <div class="stat-card green">
+                <div class="stat-icon">⚙️</div>
+                <div class="stat-info">
+                    <h3 data-lang-uz="Bugungi Ishlab Chiqarish" data-lang-ru="Сегодняшнее производство">Bugungi Ishlab Chiqarish</h3>
+                    <p class="stat-number"><%= statistika.bugungiIshlab %> <span data-lang-uz="ta" data-lang-ru="шт">ta</span></p>
+                    <small class="stat-hint">Imkoniyat: <%= statistika.ishlabImkoniyat %> ta</small>
+                </div>
+            </div>
+            
+            <div class="stat-card orange">
+                <div class="stat-icon">📦</div>
+                <div class="stat-info">
+                    <h3 data-lang-uz="Ombordagi Sut" data-lang-ru="Молоко на складе">Ombordagi Sut</h3>
+                    <p class="stat-number"><%= statistika.omborSut %> L</p>
+                    <small class="stat-hint">Ishlab chiqarish uchun tayyor</small>
+                </div>
+            </div>
+            
+            <div class="stat-card purple">
+                <div class="stat-icon">🔧</div>
+                <div class="stat-info">
+                    <h3 data-lang-uz="Uskunalar" data-lang-ru="Оборудование">Uskunalar</h3>
+                    <p class="stat-number"><%= statistika.ishlayotganUskunalar %>/<%= statistika.jamiUskunalar %></p>
+                    <small data-lang-uz="Samaradorlik: <%= statistika.uskunalarFoizi %>%" data-lang-ru="Эффективность: <%= statistika.uskunalarFoizi %>%">Samaradorlik: <%= statistika.uskunalarFoizi %>%</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ombor holati -->
+        <div class="section">
+            <h2 data-lang-uz="📦 Ombor Holati" data-lang-ru="📦 Состояние склада">📦 Ombor Holati</h2>
+            <div class="ombor-grid">
+                <div class="ombor-item">
+                    <span class="ombor-icon">🥛</span>
+                    <span class="ombor-name" data-lang-uz="Sut" data-lang-ru="Молоко">Sut</span>
+                    <span class="ombor-value"><%= data.ombor.sut.toFixed(2) %> L</span>
+                </div>
+                <div class="ombor-item">
+                    <span class="ombor-icon">🍶</span>
+                    <span class="ombor-name" data-lang-uz="Yogurt" data-lang-ru="Йогурт">Yogurt</span>
+                    <span class="ombor-value"><%= data.ombor.yogurt.toFixed(2) %> L</span>
+                </div>
+                <div class="ombor-item">
+                    <span class="ombor-icon">🥛</span>
+                    <span class="ombor-name" data-lang-uz="Qatiq" data-lang-ru="Катык">Qatiq</span>
+                    <span class="ombor-value"><%= data.ombor.qatiq.toFixed(2) %> L</span>
+                </div>
+                <div class="ombor-item">
+                    <span class="ombor-icon">🧀</span>
+                    <span class="ombor-name" data-lang-uz="Pishloq" data-lang-ru="Сыр">Pishloq</span>
+                    <span class="ombor-value"><%= data.ombor.pishloq.toFixed(2) %> kg</span>
+                </div>
+                <div class="ombor-item">
+                    <span class="ombor-icon">🍯</span>
+                    <span class="ombor-name" data-lang-uz="Qaymoq" data-lang-ru="Сметана">Qaymoq</span>
+                    <span class="ombor-value"><%= data.ombor.qaymoq.toFixed(2) %> kg</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- So'nggi ishlab chiqarish -->
+        <div class="section">
+            <h2 data-lang-uz="⚙️ So'nggi Ishlab Chiqarish" data-lang-ru="⚙️ Последнее производство">⚙️ So'nggi Ishlab Chiqarish</h2>
+            <% if (data.ishlab_chiqarish.length > 0) { %>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th data-lang-uz="Sana" data-lang-ru="Дата">Sana</th>
+                            <th data-lang-uz="Mahsulot" data-lang-ru="Продукт">Mahsulot</th>
+                            <th data-lang-uz="Miqdor" data-lang-ru="Количество">Miqdor</th>
+                            <th data-lang-uz="Sut ishlatildi" data-lang-ru="Использовано молока">Sut ishlatildi</th>
+                            <th data-lang-uz="Holat" data-lang-ru="Статус">Holat</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% data.ishlab_chiqarish.slice(-5).reverse().forEach(item => { %>
+                        <tr>
+                            <td><%= item.sana %></td>
+                            <td><%= item.mahsulot %></td>
+                            <td><%= item.miqdor %> L/kg</td>
+                            <td><%= item.sutIshlatildi %> L</td>
+                            <td><span class="badge success"><%= item.holat %></span></td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p class="empty-message" data-lang-uz="Hozircha ishlab chiqarish yo'q" data-lang-ru="Пока нет производства">Hozircha ishlab chiqarish yo'q</p>
+            <% } %>
+        </div>
+
+        <!-- Uskunalar holati -->
+        <div class="section">
+            <h2 data-lang-uz="🔧 Uskunalar Holati" data-lang-ru="🔧 Состояние оборудования">🔧 Uskunalar Holati</h2>
+            <div class="uskunalar-grid">
+                <% data.uskunalar.forEach(uskuna => { %>
+                <div class="uskuna-card <%= uskuna.holat === 'Ishlayapti' ? 'active' : 'inactive' %>">
+                    <h3><%= uskuna.nomi %></h3>
+                    <p class="uskuna-holat">
+                        <span class="status-dot <%= uskuna.holat === 'Ishlayapti' ? 'green' : 'red' %>"></span>
+                        <span data-lang-uz="<%= uskuna.holat %>" data-lang-ru="<%= uskuna.holat === 'Ishlayapti' ? 'Работает' : 'Остановлено' %>"><%= uskuna.holat %></span>
+                    </p>
+                    <% if (uskuna.temperatura) { %>
+                        <p class="uskuna-param">🌡️ <%= uskuna.temperatura %>°C</p>
+                    <% } %>
+                    <% if (uskuna.bosim) { %>
+                        <p class="uskuna-param">💪 <%= uskuna.bosim %>%</p>
+                    <% } %>
+                </div>
+                <% }); %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Real vaqt yangilanish
+        setInterval(() => {
+            fetch('/api/statistika')
+                .then(res => res.json())
+                .then(data => {
+                    console.log('Statistika yangilandi:', data);
+                });
+        }, 30000); // Har 30 sekundda
+        
+        // PWA - Service Worker ro'yxatdan o'tkazish
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js')
+                .then(reg => console.log('Service Worker ro\'yxatdan o\'tdi:', reg))
+                .catch(err => console.log('Service Worker xatosi:', err));
+        }
+        
+        // PWA - O'rnatish tugmasi
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // O'rnatish tugmasini ko'rsatish
+            const installBtn = document.createElement('button');
+            installBtn.textContent = '📱 Mobil Ilovani O\'rnatish';
+            installBtn.className = 'btn btn-primary install-btn';
+            installBtn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 1000; box-shadow: 0 5px 15px rgba(0,0,0,0.3);';
+            
+            installBtn.addEventListener('click', async () => {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                console.log(`User response: ${outcome}`);
+                deferredPrompt = null;
+                installBtn.remove();
+            });
+            
+            document.body.appendChild(installBtn);
+        });
+    </script>
+</body>
+</html>

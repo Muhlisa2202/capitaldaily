@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foydalanuvchilar - Kapital Dairy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <h1 data-lang-uz="👥 Foydalanuvchilar Boshqaruvi" data-lang-ru="👥 Управление пользователями">👥 Foydalanuvchilar Boshqaruvi</h1>
+        
+        <% if (user.role !== 'manager') { %>
+            <div class="alert error">
+                <strong>⛔ Ruxsat yo'q!</strong> Faqat menejerlar bu sahifaga kira oladi.
+            </div>
+        <% } else { %>
+        
+        <!-- Yangi foydalanuvchi qo'shish -->
+        <div class="form-section">
+            <h2 data-lang-uz="➕ Yangi Foydalanuvchi Qo'shish" data-lang-ru="➕ Добавить нового пользователя">➕ Yangi Foydalanuvchi Qo'shish</h2>
+            
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="alert error"><%= error %></div>
+            <% } %>
+            
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="alert success"><%= success %></div>
+            <% } %>
+            
+            <form action="/foydalanuvchilar/qoshish" method="POST" class="input-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-lang-uz="To'liq ism:" data-lang-ru="Полное имя:">To'liq ism:</label>
+                        <input type="text" name="fullname" required placeholder="Ism Familiya">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label data-lang-uz="Email:" data-lang-ru="Email:">Email:</label>
+                        <input type="email" name="email" required placeholder="email@example.com">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-lang-uz="Foydalanuvchi nomi:" data-lang-ru="Имя пользователя:">Foydalanuvchi nomi:</label>
+                        <input type="text" name="username" required placeholder="username">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label data-lang-uz="Parol:" data-lang-ru="Пароль:">Parol:</label>
+                        <input type="password" name="password" required placeholder="••••••••">
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-lang-uz="Rol:" data-lang-ru="Роль:">Rol:</label>
+                        <select name="role" required>
+                            <option value="user">👤 User (Oddiy foydalanuvchi)</option>
+                            <option value="manager">👔 Manager (Menejer)</option>
+                            <option value="admin">👑 Admin (Administrator)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            ✅ <span data-lang-uz="Foydalanuvchi Qo'shish" data-lang-ru="Добавить пользователя">Foydalanuvchi Qo'shish</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Foydalanuvchilar ro'yxati -->
+        <div class="section">
+            <h2 data-lang-uz="📋 Barcha Foydalanuvchilar" data-lang-ru="📋 Все пользователи">📋 Barcha Foydalanuvchilar</h2>
+            
+            <% if (users.length > 0) { %>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th data-lang-uz="To'liq ism" data-lang-ru="Полное имя">To'liq ism</th>
+                            <th>Email</th>
+                            <th data-lang-uz="Username" data-lang-ru="Логин">Username</th>
+                            <th data-lang-uz="Rol" data-lang-ru="Роль">Rol</th>
+                            <th data-lang-uz="Amallar" data-lang-ru="Действия">Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(u => { %>
+                        <tr>
+                            <td><%= u.id %></td>
+                            <td><%= u.fullname %></td>
+                            <td><%= u.email %></td>
+                            <td><strong><%= u.username %></strong></td>
+                            <td>
+                                <% if (u.role === 'admin') { %>
+                                    <span class="badge success">👑 Admin</span>
+                                <% } else if (u.role === 'manager') { %>
+                                    <span class="badge warning">👔 Manager</span>
+                                <% } else { %>
+                                    <span class="badge info">👤 User</span>
+                                <% } %>
+                            </td>
+                            <td>
+                                <% if (u.id !== user.id) { %>
+                                    <form action="/foydalanuvchilar/o'chirish/<%= u.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Rostdan ham o\'chirmoqchimisiz?')">
+                                        <button type="submit" class="btn btn-danger btn-small">
+                                            🗑️ <span data-lang-uz="O'chirish" data-lang-ru="Удалить">O'chirish</span>
+                                        </button>
+                                    </form>
+                                <% } else { %>
+                                    <span class="badge info" data-lang-uz="Siz" data-lang-ru="Вы">Siz</span>
+                                <% } %>
+                            </td>
+                        </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <strong data-lang-uz="Jami foydalanuvchilar:" data-lang-ru="Всего пользователей:">Jami foydalanuvchilar:</strong> <%= users.length %>
+                </div>
+            <% } else { %>
+                <p class="empty-message" data-lang-uz="Hozircha foydalanuvchilar yo'q" data-lang-ru="Пока нет пользователей">Hozircha foydalanuvchilar yo'q</p>
+            <% } %>
+        </div>
+        
+        <% } %>
+    </div>
+    
+    <style>
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #c82333;
+        }
+    </style>
+</body>
+</html>

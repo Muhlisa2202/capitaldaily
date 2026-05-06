@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ro'yxatdan o'tish - Kapital Dairy</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .login-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .login-header h1 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 10px;
+            text-shadow: none;
+        }
+        
+        .login-header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .login-form .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .login-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .login-form input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .login-form input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .login-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+        }
+        
+        .register-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h1>🥛 Kapital Dairy</h1>
+                <p data-lang-uz="Ro'yxatdan o'tish" data-lang-ru="Регистрация">Ro'yxatdan o'tish</p>
+            </div>
+            
+            <% if (typeof error !== 'undefined' && error) { %>
+                <div class="error-message"><%= error %></div>
+            <% } %>
+            
+            <% if (typeof success !== 'undefined' && success) { %>
+                <div class="success-message"><%= success %></div>
+            <% } %>
+            
+            <form action="/register" method="POST" class="login-form">
+                <div class="form-group">
+                    <label data-lang-uz="To'liq ism:" data-lang-ru="Полное имя:">To'liq ism:</label>
+                    <input type="text" name="fullname" required placeholder="Ism Familiya">
+                </div>
+                
+                <div class="form-group">
+                    <label data-lang-uz="Email:" data-lang-ru="Email:">Email:</label>
+                    <input type="email" name="email" required placeholder="email@example.com">
+                </div>
+                
+                <div class="form-group">
+                    <label data-lang-uz="Foydalanuvchi nomi:" data-lang-ru="Имя пользователя:">Foydalanuvchi nomi:</label>
+                    <input type="text" name="username" required placeholder="username">
+                </div>
+                
+                <div class="form-group">
+                    <label data-lang-uz="Parol:" data-lang-ru="Пароль:">Parol:</label>
+                    <input type="password" name="password" required placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="login-btn" data-lang-uz="Ro'yxatdan o'tish" data-lang-ru="Зарегистрироваться">Ro'yxatdan o'tish</button>
+            </form>
+            
+            <div class="register-link">
+                <span data-lang-uz="Hisobingiz bormi?" data-lang-ru="Есть аккаунт?">Hisobingiz bormi?</span>
+                <a href="/login" data-lang-uz="Kirish" data-lang-ru="Войти">Kirish</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

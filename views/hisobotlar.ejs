@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hisobotlar - Kapital Dairy</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <div class="container">
+        <h1>📈 Hisobotlar va Statistika</h1>
+        
+        <!-- Davr tanlash -->
+        <div class="period-selector">
+            <a href="/hisobotlar?davr=bugun" class="period-btn <%= davr === 'bugun' ? 'active' : '' %>">Bugun</a>
+            <a href="/hisobotlar?davr=hafta" class="period-btn <%= davr === 'hafta' ? 'active' : '' %>">Bu Hafta</a>
+            <a href="/hisobotlar?davr=oy" class="period-btn <%= davr === 'oy' ? 'active' : '' %>">Bu Oy</a>
+            <a href="/hisobotlar?davr=yil" class="period-btn <%= davr === 'yil' ? 'active' : '' %>">Bu Yil</a>
+            <a href="/hisobotlar?davr=hammasi" class="period-btn <%= davr === 'hammasi' ? 'active' : '' %>">Hammasi</a>
+        </div>
+        
+        <!-- Davr nomi -->
+        <div class="period-title">
+            <h2>📅 <%= hisobot.davrNomi %> Hisoboti</h2>
+        </div>
+        
+        <!-- Foyda va Zarar -->
+        <div class="profit-section">
+            <h2>💰 Foyda va Zarar</h2>
+            <div class="profit-grid">
+                <div class="profit-card">
+                    <div class="label">Sotuvdan Daromad</div>
+                    <div class="value"><%= hisobot.jamiDaromad.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card">
+                    <div class="label">Ombor Qiymati</div>
+                    <div class="value"><%= hisobot.omborQiymati.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card">
+                    <div class="label">Sut Qiymati</div>
+                    <div class="value"><%= hisobot.sutQiymati.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card">
+                    <div class="label">Jami Aktivlar</div>
+                    <div class="value"><%= hisobot.jamiAktivlar.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card">
+                    <div class="label">Jami Xarajat</div>
+                    <div class="value"><%= hisobot.jamiXarajat.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card <%= hisobot.sofFoyda >= 0 ? 'profit-positive' : 'profit-negative' %>">
+                    <div class="label">Sof Foyda/Zarar</div>
+                    <div class="value"><%= hisobot.sofFoyda.toLocaleString() %> so'm</div>
+                </div>
+                <div class="profit-card">
+                    <div class="label">Foyda Foizi</div>
+                    <div class="value"><%= hisobot.foydaFoizi.toFixed(1) %>%</div>
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h3>📌 Tushuntirish:</h3>
+                <p><strong>Jami Aktivlar</strong> = Sotuvdan daromad + Ombordagi mahsulotlar qiymati + Ombordagi sut qiymati</p>
+                <p><strong>Sof Foyda</strong> = Jami Aktivlar - Jami Xarajat</p>
+                <% if (hisobot.sofFoyda < 0) { %>
+                    <p class="warning">⚠️ <strong>Zarar ko'ryapsiz!</strong> Ombordagi mahsulotlarni sotish kerak.</p>
+                <% } else { %>
+                    <p class="success">✅ <strong>Foyda qilyapsiz!</strong> Davom eting.</p>
+                <% } %>
+            </div>
+            
+            <!-- Davr statistikasi -->
+            <div class="period-stats">
+                <h3>📊 <%= hisobot.davrNomi %> Statistikasi</h3>
+                <div class="stats-row">
+                    <div class="stat-item">
+                        <span class="stat-label">Sotuvlar soni:</span>
+                        <span class="stat-value"><%= hisobot.sotuvlarSoni %> ta</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Daromad:</span>
+                        <span class="stat-value"><%= hisobot.jamiDaromad.toLocaleString() %> so'm</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Foyda:</span>
+                        <span class="stat-value <%= hisobot.foyda >= 0 ? 'positive' : 'negative' %>">
+                            <%= hisobot.foyda.toLocaleString() %> so'm
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Yillik va Oylik Hisobotlar -->
+        <div class="yillik-oylik-section">
+            <h2>📅 Yillik va Oylik Hisobotlar</h2>
+            
+            <!-- Yil va Oy Tanlash -->
+            <div class="date-selector">
+                <div class="selector-group">
+                    <label>Yil tanlang:</label>
+                    <select id="yilSelect">
+                        <option value="">Barcha yillar</option>
+                        <option value="2024">2024 yil</option>
+                        <option value="2025">2025 yil</option>
+                        <option value="2026">2026 yil</option>
+                    </select>
+                </div>
+                
+                <div class="selector-group">
+                    <label>Oy tanlang:</label>
+                    <select id="oySelect">
+                        <option value="">Barcha oylar</option>
+                        <option value="1">Yanvar</option>
+                        <option value="2">Fevral</option>
+                        <option value="3">Mart</option>
+                        <option value="4">Aprel</option>
+                        <option value="5">May</option>
+                        <option value="6">Iyun</option>
+                        <option value="7">Iyul</option>
+                        <option value="8">Avgust</option>
+                        <option value="9">Sentabr</option>
+                        <option value="10">Oktabr</option>
+                        <option value="11">Noyabr</option>
+                        <option value="12">Dekabr</option>
+                    </select>
+                </div>
+                
+                <button class="btn-calculate" onclick="updateYillikHisobot()">📊 Hisoblash</button>
+            </div>
+            
+            <!-- Natijalar -->
+            <div id="yillikNatija" class="hisobot-natija" style="display: none;">
+                <div class="natija-header">
+                    <h3 id="yillikDavrNomi">2026 yil - May</h3>
+                </div>
+                
+                <div class="natija-grid">
+                    <div class="natija-card income">
+                        <div class="natija-icon">💰</div>
+                        <div class="natija-info">
+                            <div class="natija-label">Jami Daromad</div>
+                            <div class="natija-value" id="yillikDaromad">0 so'm</div>
+                        </div>
+                    </div>
+                    
+                    <div class="natija-card expense">
+                        <div class="natija-icon">💸</div>
+                        <div class="natija-info">
+                            <div class="natija-label">Jami Xarajat</div>
+                            <div class="natija-value" id="yillikXarajat">0 so'm</div>
+                        </div>
+                    </div>
+                    
+                    <div class="natija-card profit" id="yillikFoydaCard">
+                        <div class="natija-icon">📈</div>
+                        <div class="natija-info">
+                            <div class="natija-label">Sof Foyda/Zarar</div>
+                            <div class="natija-value" id="yillikFoyda">0 so'm</div>
+                        </div>
+                    </div>
+                    
+                    <div class="natija-card stats">
+                        <div class="natija-icon">📊</div>
+                        <div class="natija-info">
+                            <div class="natija-label">Sotuvlar Soni</div>
+                            <div class="natija-value" id="yillikSotuvlar">0 ta</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="natija-details">
+                    <h4>📋 Batafsil Ma'lumot:</h4>
+                    <div class="detail-row">
+                        <span>Sotilgan mahsulotlar:</span>
+                        <span id="yillikMahsulotlar">0 dona</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>Foyda foizi:</span>
+                        <span id="yillikFoydaFoizi">0%</span>
+                    </div>
+                    <div class="detail-row">
+                        <span>O'rtacha sotuv:</span>
+                        <span id="yillikOrtacha">0 so'm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- PDF yuklab olish tugmasi -->
+        <div class="pdf-download-section">
+            <a href="/hisobot/pdf" class="btn btn-primary" download>
+                📄 <span data-lang-uz="PDF Hisobot Yuklab Olish" data-lang-ru="Скачать PDF отчет">PDF Hisobot Yuklab Olish</span>
+            </a>
+        </div>
+        
+        <!-- Umumiy statistika -->
+        <div class="report-section">
+            <h2>📊 Umumiy Ko'rsatkichlar</h2>
+            <div class="stats-grid">
+                <div class="stat-card blue">
+                    <h3>Jami Xom Ashyo</h3>
+                    <p class="stat-number"><%= data.xomAshyo.reduce((sum, x) => sum + x.miqdor, 0).toFixed(2) %> L</p>
+                </div>
+                
+                <div class="stat-card green">
+                    <h3>Jami Ishlab Chiqarish</h3>
+                    <p class="stat-number"><%= data.ishlab_chiqarish.length %> ta</p>
+                </div>
+                
+                <div class="stat-card orange">
+                    <h3>Sut Ishlatildi</h3>
+                    <p class="stat-number"><%= data.ishlab_chiqarish.reduce((sum, i) => sum + i.sutIshlatildi, 0).toFixed(2) %> L</p>
+                </div>
+                
+                <div class="stat-card purple">
+                    <h3>Samaradorlik</h3>
+                    <p class="stat-number">
+                        <% 
+                        const jamiSut = data.xomAshyo.reduce((sum, x) => sum + x.miqdor, 0);
+                        const ishlatildi = data.ishlab_chiqarish.reduce((sum, i) => sum + i.sutIshlatildi, 0);
+                        const samaradorlik = jamiSut > 0 ? ((ishlatildi / jamiSut) * 100).toFixed(1) : 0;
+                        %>
+                        <%= samaradorlik %>%
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mahsulot bo'yicha -->
+        <div class="report-section">
+            <h2>🍶 Mahsulot Bo'yicha Statistika</h2>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Mahsulot</th>
+                        <th>Ishlab chiqarildi</th>
+                        <th>Sut ishlatildi</th>
+                        <th>Omborda</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% 
+                    const mahsulotlar = ['yogurt', 'qatiq', 'pishloq', 'qaymoq'];
+                    mahsulotlar.forEach(m => {
+                        const items = data.ishlab_chiqarish.filter(i => i.mahsulot === m);
+                        const miqdor = items.reduce((sum, i) => sum + i.miqdor, 0);
+                        const sut = items.reduce((sum, i) => sum + i.sutIshlatildi, 0);
+                    %>
+                    <tr>
+                        <td>
+                            <% if (m === 'yogurt') { %>🍶<% } %>
+                            <% if (m === 'qatiq') { %>🥛<% } %>
+                            <% if (m === 'pishloq') { %>🧀<% } %>
+                            <% if (m === 'qaymoq') { %>🍯<% } %>
+                            <%= m.charAt(0).toUpperCase() + m.slice(1) %>
+                        </td>
+                        <td><%= miqdor.toFixed(2) %> L/kg</td>
+                        <td><%= sut.toFixed(2) %> L</td>
+                        <td><%= data.ombor[m].toFixed(2) %> L/kg</td>
+                    </tr>
+                    <% }); %>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Moliyaviy hisobot -->
+        <div class="report-section">
+            <h2>💰 Moliyaviy Hisobot</h2>
+            <div class="financial-summary">
+                <div class="financial-item">
+                    <span class="financial-label">Xom ashyo xarajati:</span>
+                    <span class="financial-value">
+                        <%= data.xomAshyo.reduce((sum, x) => sum + (x.miqdor * x.narx), 0).toLocaleString() %> so'm
+                    </span>
+                </div>
+                <div class="financial-item">
+                    <span class="financial-label">Jami xom ashyo:</span>
+                    <span class="financial-value">
+                        <%= data.xomAshyo.reduce((sum, x) => sum + x.miqdor, 0).toFixed(2) %> L
+                    </span>
+                </div>
+                <div class="financial-item">
+                    <span class="financial-label">O'rtacha narx:</span>
+                    <span class="financial-value">
+                        <% 
+                        const jamiXarajat = data.xomAshyo.reduce((sum, x) => sum + (x.miqdor * x.narx), 0);
+                        const jamiMiqdor = data.xomAshyo.reduce((sum, x) => sum + x.miqdor, 0);
+                        const ortacha = jamiMiqdor > 0 ? (jamiXarajat / jamiMiqdor).toFixed(0) : 0;
+                        %>
+                        <%= ortacha %> so'm/L
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bugungi hisobot -->
+        <div class="report-section">
+            <h2>📅 Bugungi Hisobot</h2>
+            <div class="daily-stats">
+                <p><strong>Bugungi xom ashyo:</strong> <%= statistika.bugungiXomAshyo %> L</p>
+                <p><strong>Bugungi ishlab chiqarish:</strong> <%= statistika.bugungiIshlab %> ta</p>
+                <p><strong>Sut ishlatildi:</strong> <%= statistika.sutIshlatildi %> L</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+    
+<style>
+    .container {
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+    
+    .period-selector {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+    }
+    
+    .period-btn {
+        padding: 10px 20px;
+        border: 2px solid #667eea;
+        background: white;
+        color: #667eea;
+        border-radius: 8px;
+        text-decoration: none;
+        transition: all 0.3s;
+        cursor: pointer;
+    }
+    
+    .period-btn.active,
+    .period-btn:hover {
+        background: #667eea;
+        color: white;
+    }
+    
+    .period-title {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .period-title h2 {
+        margin: 0;
+        font-size: 28px;
+    }
+    
+    .period-stats {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 20px;
+    }
+    
+    .period-stats h3 {
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .stat-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+    }
+    
+    .stat-label {
+        font-weight: 500;
+        color: #666;
+    }
+    
+    .stat-value {
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .stat-value.positive {
+        color: #2ecc71;
+    }
+    
+    .stat-value.negative {
+        color: #e74c3c;
+    }
+    
+    .profit-section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .profit-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .profit-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        border-radius: 12px;
+        color: white;
+        text-align: center;
+    }
+    
+    .profit-card.profit-positive {
+        background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+    }
+    
+    .profit-card.profit-negative {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+    
+    .profit-card .label {
+        font-size: 14px;
+        opacity: 0.9;
+        margin-bottom: 10px;
+    }
+    
+    .profit-card .value {
+        font-size: 24px;
+        font-weight: bold;
+    }
+    
+    .info-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .info-box h3 {
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .info-box p {
+        margin: 10px 0;
+        line-height: 1.6;
+    }
+    
+    .warning {
+        color: #e74c3c;
+        font-weight: bold;
+    }
+    
+    .success {
+        color: #2ecc71;
+        font-weight: bold;
+    }
+    
+    .pdf-download-section {
+        margin-bottom: 30px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 8px;
+        text-decoration: none;
+        display: inline-block;
+        transition: transform 0.3s;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+    }
+    
+    .report-section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    /* Yillik va Oylik Hisobotlar */
+    .yillik-oylik-section {
+        background: white;
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+    
+    .yillik-oylik-section h2 {
+        margin-bottom: 25px;
+        color: #333;
+        font-size: 24px;
+    }
+    
+    .date-selector {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+    }
+    
+    .selector-group {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .selector-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .selector-group select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        background: white;
+        cursor: pointer;
+        transition: border-color 0.3s;
+    }
+    
+    .selector-group select:focus {
+        outline: none;
+        border-color: #667eea;
+    }
+    
+    .btn-calculate {
+        padding: 12px 30px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: transform 0.3s;
+    }
+    
+    .btn-calculate:hover {
+        transform: translateY(-2px);
+    }
+    
+    .hisobot-natija {
+        margin-top: 30px;
+    }
+    
+    .natija-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+        border-radius: 12px 12px 0 0;
+        color: white;
+        text-align: center;
+    }
+    
+    .natija-header h3 {
+        margin: 0;
+        font-size: 26px;
+    }
+    
+    .natija-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 20px;
+        padding: 20px;
+        background: #f8f9fa;
+    }
+    
+    .natija-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: transform 0.3s;
+    }
+    
+    .natija-card:hover {
+        transform: translateY(-3px);
+    }
+    
+    .natija-card.income {
+        border-left: 4px solid #2ecc71;
+    }
+    
+    .natija-card.expense {
+        border-left: 4px solid #e74c3c;
+    }
+    
+    .natija-card.profit {
+        border-left: 4px solid #3498db;
+    }
+    
+    .natija-card.loss {
+        border-left: 4px solid #e74c3c;
+        background: #fff5f5;
+    }
+    
+    .natija-card.stats {
+        border-left: 4px solid #9b59b6;
+    }
+    
+    .natija-icon {
+        font-size: 36px;
+    }
+    
+    .natija-info {
+        flex: 1;
+    }
+    
+    .natija-label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 5px;
+    }
+    
+    .natija-value {
+        font-size: 22px;
+        font-weight: bold;
+        color: #333;
+    }
+    
+    .natija-details {
+        padding: 20px;
+        background: white;
+        border-radius: 0 0 12px 12px;
+    }
+    
+    .natija-details h4 {
+        margin-bottom: 15px;
+        color: #333;
+    }
+    
+    .detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+    }
+    
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+    
+    .detail-row span:first-child {
+        color: #666;
+    }
+    
+    .detail-row span:last-child {
+        font-weight: bold;
+        color: #333;
+    }
+    
+    @media (max-width: 768px) {
+        .profit-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .date-selector {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        
+        .selector-group {
+            min-width: 100%;
+        }
+        
+        .btn-calculate {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<script>
+    // Barcha sotuvlar ma'lumotlari
+    const allSotuvlar = <%- JSON.stringify(data.sotuvlar || []) %>;
+    const mahsulotNarxlari = <%- JSON.stringify(data.mahsulot_narxlari || {}) %>;
+    
+    function updateYillikHisobot() {
+        const yil = document.getElementById('yilSelect').value;
+        const oy = document.getElementById('oySelect').value;
+        
+        if (!yil && !oy) {
+            document.getElementById('yillikNatija').style.display = 'none';
+            return;
+        }
+        
+        // Filtrlash
+        let filteredSotuvlar = allSotuvlar.filter(sotuv => {
+            const sanaParts = sotuv.sana.split(',')[0].split('/'); // ["01", "05", "2026"]
+            const sotuvOy = sanaParts[1]; // "05"
+            const sotuvYil = sanaParts[2]; // "2026"
+            
+            let match = true;
+            if (yil && sotuvYil !== yil) match = false;
+            if (oy && sotuvOy !== oy.padStart(2, '0')) match = false;
+            
+            return match;
+        });
+        
+        // Hisoblash
+        const jamiDaromad = filteredSotuvlar.reduce((sum, s) => sum + s.jami, 0);
+        const sotilganMahsulotlar = filteredSotuvlar.reduce((sum, s) => sum + s.miqdor, 0);
+        const sotuvlarSoni = filteredSotuvlar.length;
+        
+        // Xarajat (tan narx)
+        const jamiXarajat = filteredSotuvlar.reduce((sum, s) => {
+            const tanNarx = s.tanNarx || (mahsulotNarxlari[s.mahsulot]?.ishlab_chiqarish || 0);
+            return sum + (s.miqdor * tanNarx);
+        }, 0);
+        
+        const sofFoyda = jamiDaromad - jamiXarajat;
+        const foydaFoizi = jamiXarajat > 0 ? ((sofFoyda / jamiXarajat) * 100).toFixed(1) : 0;
+        const ortachaSotuv = sotuvlarSoni > 0 ? (jamiDaromad / sotuvlarSoni).toFixed(0) : 0;
+        
+        // Davr nomini yaratish
+        const oyNomlari = ['', 'Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'Iyun', 
+                          'Iyul', 'Avgust', 'Sentabr', 'Oktabr', 'Noyabr', 'Dekabr'];
+        let davrNomi = '';
+        if (yil && oy) {
+            davrNomi = `${yil} yil - ${oyNomlari[parseInt(oy)]}`;
+        } else if (yil) {
+            davrNomi = `${yil} yil`;
+        } else if (oy) {
+            davrNomi = `${oyNomlari[parseInt(oy)]} oyi`;
+        }
+        
+        // Natijalarni ko'rsatish
+        document.getElementById('yillikDavrNomi').textContent = davrNomi;
+        document.getElementById('yillikDaromad').textContent = jamiDaromad.toLocaleString() + ' so\'m';
+        document.getElementById('yillikXarajat').textContent = jamiXarajat.toLocaleString() + ' so\'m';
+        document.getElementById('yillikFoyda').textContent = sofFoyda.toLocaleString() + ' so\'m';
+        document.getElementById('yillikSotuvlar').textContent = sotuvlarSoni + ' ta';
+        document.getElementById('yillikMahsulotlar').textContent = sotilganMahsulotlar + ' dona';
+        document.getElementById('yillikFoydaFoizi').textContent = foydaFoizi + '%';
+        document.getElementById('yillikOrtacha').textContent = ortachaSotuv.toLocaleString() + ' so\'m';
+        
+        // Foyda/Zarar rangini o'zgartirish
+        const foydaCard = document.getElementById('yillikFoydaCard');
+        if (sofFoyda >= 0) {
+            foydaCard.className = 'natija-card profit';
+        } else {
+            foydaCard.className = 'natija-card loss';
+        }
+        
+        document.getElementById('yillikNatija').style.display = 'block';
+    }
+</script>
